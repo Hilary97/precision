@@ -45,6 +45,23 @@ final class AppModel {
         }
     }
 
+    /// Banks a finished timed test as its duration's best (S16). Same store contract as
+    /// `record(_:)`: the write either clears `storageError` or reports the failure.
+    func recordTest(_ test: TimedTest) {
+        progress.record(test: test)
+        do {
+            try store.save(progress)
+            storageError = nil
+        } catch {
+            storageError = "No se pudo guardar el progreso: \(error.localizedDescription)"
+        }
+    }
+
+    /// The stored best for one duration (S16), or `nil` when that duration was never run.
+    func testBest(for duration: TestDuration) -> TestBest? {
+        progress.best(for: duration)
+    }
+
     func resetProgress() {
         progress = .empty
         try? store.save(progress)

@@ -12,6 +12,9 @@ struct RootView: View {
                 .navigationDestination(for: CascadeRoute.self) { _ in
                     CascadaView()
                 }
+                .navigationDestination(for: TimedTestRoute.self) { _ in
+                    TimedTestView()
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

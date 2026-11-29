@@ -9,6 +9,7 @@ struct DrillListView: View {
             VStack(alignment: .leading, spacing: 18) {
                 summaryCard
                 cascadaCard
+                timedTestCard
                 if let remedial = model.remedialDrill {
                     remedialCard(remedial)
                 }
@@ -101,6 +102,34 @@ struct DrillListView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Juego de práctica")
+    }
+
+    /// Test de tiempo (S14): the monkeytype-style timed run. Writes only test bests,
+    /// never drill progress.
+    private var timedTestCard: some View {
+        NavigationLink(value: TimedTestRoute()) {
+            HStack(spacing: 14) {
+                Image(systemName: "timer")
+                    .font(.title2)
+                    .foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Test de tiempo")
+                        .font(.headline)
+                        .foregroundStyle(Theme.primaryText)
+                    Text("Elegí 15, 30 o 60 segundos y medí tu PPM")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .padding(16)
+            .background(Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Test cronometrado estilo monkeytype")
     }
 
     private func remedialCard(_ drill: Drill) -> some View {
