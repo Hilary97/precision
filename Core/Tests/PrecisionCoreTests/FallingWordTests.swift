@@ -441,14 +441,14 @@ struct FallingWordTests {
 
     // MARK: - S3/S8/S9: español tecleable
 
-    @Test("standard() usa el banco de palabras español, todo tecleable")
+    @Test("standard() usa el pool sin acentos de la Cascada y su config por defecto")
     func standardUsesTypableSpanishWords() {
-        func isTypable(_ word: String) -> Bool {
-            word.allSatisfy { $0.isLetter || $0 == " " }
-        }
-
-        // S9: el juego nunca pide una palabra que un teclado español no pueda escribir.
-        #expect(WordBank.spanish.allSatisfy(isTypable))
+        // La Cascada va a pura velocidad de tecleo: un acento exige pulsación larga en el
+        // iPhone (S10 vía feedback del usuario: "y quta con acentos"). El pool admite
+        // letras ASCII a-z, `ñ` (tecla propia del layout español) y espacios, nada más.
+        let pool = WordBank.spanish.filter(FallingWordGame.isPoolTypable)
+        #expect(!pool.isEmpty && pool.count < WordBank.spanish.count,
+                "standard() parte de un pool filtrado del banco, no del banco entero")
 
         let game = FallingWordGame.standard()
         #expect(game.config.lives == 3)
@@ -462,12 +462,56 @@ struct FallingWordTests {
         #expect(game.phase == .ready)
     }
 
-    @Test("Palabras con caracteres no tecleables quedan fuera del filtro")
+    @Test("Palabras con caracteres fuera del pool quedan fuera del filtro")
     func nonTypableWordsAreExcluded() {
+        // Antes el filtro sólo pedía letras; ahora además exige ASCII a-z (+ ñ + espacios),
+        // así que acentos, dígitos y signos quedan fuera igual que antes.
         let words = ["casa", "2 kilos", "¡Buenísimo!", "¿Cómo", "menú 3"]
-        let allowed = words.filter { $0.allSatisfy { $0.isLetter || $0 == " " } }
+        let allowed = words.filter(FallingWordGame.isPoolTypable)
 
         #expect(allowed == ["casa"])
+    }
+
+    @Test("Una palabra acentuada que llegue al pool hoy sería rechazada")
+    func accentedWordWouldBeRejected() {
+        // Toda palabra acentuada del banco actual es también "tecleable" según la
+        // regla vieja (isLetter), así que esta prueba es lo que impide que un
+        // agregado acentuado futuro al banco vuelva a colarse en la Cascada.
+        let accented = WordBank.spanish.filter { $0.contains(where: { "áéíóúü".contains($0) }) }
+        #expect(!accented.isEmpty, "hay que fijar la regla contra contenido acentuado real")
+        #expect(accented.allSatisfy { !FallingWordGame.isPoolTypable($0) })
+    }
+
+    @Test("El filtro del pool admite sólo a-z, ñ y espacios, y rechaza los acentos")
+    func poolFilterAdmitsOnlyPlainLettersEnyeAndSpaces() {
+        // La regla se fija sobre el filtro mismo, no sobre el contenido actual del banco:
+        // si mañana alguien le agrega palabras acentuadas a WordBank, deben seguir fuera.
+        #expect(FallingWordGame.isPoolTypable("casa"))
+        #expect(FallingWordGame.isPoolTypable("año"))          // ñ tiene tecla propia: sí
+        #expect(FallingWordGame.isPoolTypable("dos palabras")) // espacios: sí
+        #expect(!FallingWordGame.isPoolTypable("más"))
+        #expect(!FallingWordGame.isPoolTypable("café"))
+        #expect(!FallingWordGame.isPoolTypable("pingüino"))    // ü también exige long-press
+        #expect(!FallingWordGame.isPoolTypable("Árbol"))       // mayúscula acentuada: fuera
+        #expect(!FallingWordGame.isPoolTypable("2 kilos"))
+        #expect(!FallingWordGame.isPoolTypable("¡Buenísimo!"))
+    }
+
+    @Test("El pool de la Cascada queda sin acentos pero conserva ñ y abundancia sin ella")
+    func cascadaPoolHasNoAccentsButKeepsEnyeVariety() {
+        let pool = WordBank.spanish.filter(FallingWordGame.isPoolTypable)
+
+        let accented: Set<Character> = ["á", "é", "í", "ó", "ú", "ü"]
+        #expect(!pool.isEmpty)
+        let accentedWords = pool.filter { $0.contains(where: accented.contains) }
+        if !accentedWords.isEmpty {
+            Issue.record("la Cascada no puede pedir una pulsación larga: \(accentedWords.joined(separator: ", "))")
+        }
+        #expect(pool.contains { $0.contains("ñ") }, "el pool debe seguir cubriendo la ñ")
+        #expect(pool.contains { !$0.contains("ñ") }, "el pool no puede ser puro de ñ")
+        // Pool grande: con el filtro el banco sigue rindiendo variedad, no tres palabras.
+        #expect(pool.count >= 60, "el pool quedó chico")
+        #expect(pool.count < WordBank.spanish.count, "los acentos del banco tienen que quedar fuera")
     }
 }
 

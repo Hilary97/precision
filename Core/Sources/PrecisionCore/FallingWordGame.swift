@@ -118,14 +118,26 @@ public struct FallingWordGame: Sendable {
     ///
     /// S9/S3: fuera cualquier palabra con caracteres que un teclado español no pueda
     /// escribir (sólo valen letras, con `ñ` y acentos contando como letras, y espacios).
+    /// Además, la Cascada va a pura velocidad de tecleo: un acento exige pulsación larga
+    /// en el iPhone, que en un arcade es una sentencia de muerte, así que el pool se
+    /// achica a `a`-`z` + `ñ` (tecla propia en el layout español) + espacios. Los acentos
+    /// se entrenan a propósito en el drill `acentos`, no acá.
     /// No se normaliza nada: se matchea case-sensitively sobre la palabra tal cual,
     /// que ya está en minúsculas (el juego nunca pide mayúsculas).
     public static func standard(config: Config = .init()) -> FallingWordGame {
-        let bank = WordBank.spanish.filter { word in
-            word.allSatisfy { $0.isLetter || $0 == " " }
-        }
+        let bank = WordBank.spanish.filter(isPoolTypable)
         let cycler = WordCycler(bank)
         return FallingWordGame(config: config) { cycler.next() }
+    }
+
+    /// Regla de admisión al pool de la Cascada: letras ASCII `a`-`z`, `ñ` y espacios.
+    /// Los acentos (y `ü`) quedan afuera porque exigen pulsación larga, y todo lo
+    /// no-ASCII más ni dígitos ni signos tampoco entran. Internal para que los
+    /// tests fijen la regla misma, no sólo el contenido actual del banco.
+    static func isPoolTypable(_ word: String) -> Bool {
+        word.allSatisfy { char in
+            (char >= "a" && char <= "z") || char == "ñ" || char == " "
+        }
     }
 
     // MARK: - Ciclo de vida
@@ -279,24 +291,74 @@ public struct FallingWordGame: Sendable {
     }
 }
 
-/// Ciclo del banco de palabras para `standard()`: sin repetición del índice,
-/// state-owned, bajo un lock para poder ser `@Sendable`.
-private final class WordCycler: @unchecked Sendable {
+/// Ciclo barajado del banco de palabras para `standard()`.
+///
+/// Cada ciclo es un barajado fresco del banco entero, así dos partidas no arrancan con
+/// las mismas palabras. Nunca suelta la misma palabra dos veces seguidas —ni en el borde
+/// de ciclo— y nunca deja dos palabras con `ñ` juntas: si el siguiente candidato tiene
+/// `ñ` y el anterior también, salta hacia adelante hasta el próximo candidato de la cola
+/// sin `ñ`; si no hay ninguno, suelta el candidato de todos modos para que el flujo nunca
+/// se trabe. State-owned, bajo un lock para poder ser `@Sendable` (lo captura un
+/// proveedor `@escaping @Sendable`).
+final class WordCycler: @unchecked Sendable {
     private let lock = NSLock()
     private let words: [String]
-    private var index = 0
+    private let shuffle: @Sendable ([String]) -> [String]
+    private var queue: [String] = []
+    private var previous: String?
 
-    init(_ words: [String]) {
+    init(
+        _ words: [String],
+        shuffle: @escaping @Sendable ([String]) -> [String] = { $0.shuffled() }
+    ) {
         self.words = words
+        self.shuffle = shuffle
     }
 
     func next() -> String {
         lock.lock()
         defer { lock.unlock() }
         guard !words.isEmpty else { return "" }
-        let word = words[index % words.count]
-        index += 1
-        return word
+
+        var candidate = take()
+        if !acceptable(candidate) {
+            // Salteo hacia adelante hasta un candidato que sí esté bien (descartando los
+            // que no); si el resto de la cola no tiene ninguno, suelto el candidato de
+            // todos modos: el juego nunca puede quedar esperando una palabra.
+            while let alternative = popCandidate() {
+                if acceptable(alternative) {
+                    candidate = alternative
+                    break
+                }
+            }
+        }
+        previous = candidate
+        return candidate
+    }
+
+    /// Saca el próximo candidato, reponiendo la cola con un barajado fresco del banco
+    /// entero al agotarse.
+    private func take() -> String {
+        if queue.isEmpty {
+            queue = shuffle(words)
+        }
+        if queue.isEmpty {
+            // Defensa: un barajado inyectado que devuelva vacío tampoco puede trabar el juego.
+            queue = words
+        }
+        return queue.removeFirst()
+    }
+
+    private func popCandidate() -> String? {
+        queue.isEmpty ? nil : queue.removeFirst()
+    }
+
+    /// Un candidato está bien si no repite la anterior y no pega dos palabras con `ñ`.
+    private func acceptable(_ word: String) -> Bool {
+        guard let previous else { return true }
+        if word == previous { return false }
+        if word.contains("ñ"), previous.contains("ñ") { return false }
+        return true
     }
 }
 

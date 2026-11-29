@@ -174,5 +174,13 @@ public enum WordBank {
         "jueves", "sábado", "domingo", "invierno", "verano", "ciudad", "esquina", "vereda",
         "kiosco", "yogur", "whisky", "xilofón", "váter", "kilómetro", "número", "física",
         "género", "público", "rápidamente", "difícil", "fácil", "árbol", "azúcar", "lápiz",
+        "auto", "moto", "tren", "colectivo", "camioneta", "alfajor", "empanada", "fideos",
+        "arroz", "queso", "chicle", "churro", "mondongo", "locro", "milanesa", "pelota",
+        "golazo", "arquero", "jugada", "gaucho", "pampa", "estancia", "barrilete", "alambrado",
+        "tranquera", "puente", "guantes", "gorra", "nube", "sereno", "pecho", "bicicleta",
+        "radio", "café", "ñoqui",
+        "abuela", "amigo", "barrio", "avenida", "botella", "bolsa", "pizarra",
+        "percha", "llave", "golpe", "turno", "jugar", "correr", "pintar",
+        "pegar", "dibujo", "cartel", "globo", "campana", "alfombra", "vitrina",
     ]
 }
