@@ -57,6 +57,20 @@ S13 — Derivada de S9: si el jugador tiene un teclado de terceros con escritura
 el teclado puede insertar varios caracteres a la vez; el motor acepta inserciones de más de
 un carácter y las evalúa en orden, en lugar de descartarlas.
 
+S14 — Modo test cronometrado (pedido explícito):
+> "vamos a gregar ahora un tipo monkeytype también, para completar palabras con tiempo si sabes que es monkey type te paso el link https://monkeytype.com/ para que lol rebices solo agrega el de elegir tiempo para completar palabras y revisar la precion y palabras por minuto"
+Un test estilo monkeytype: se elige el tiempo, se completan palabras, y al final se muestran
+precisión y palabras por minuto.
+
+S15 — Fórmulas tomadas de la referencia (monkeytype `frontend/src/ts/test/test-stats.ts`): PPM =
+(caracteres correctos / 5) / minutos transcurridos; PPM bruto = ((correctos + incorrectos) / 5) /
+minutos; precisión = correctos / (correctos + incorrectos), 100% cuando no se tecleó nada. El
+tipado es permisivo, no estricto como en los drills: equivocarse no bloquea, se contabiliza.
+
+S16 — Derivada de S14: el test no escribe dominio de drills; guarda el mejor PPM y la mejor
+precisión por duración elegida, y un progreso guardado antes de existir esta función se sigue
+leyendo sin perder nada.
+
 ## Tasks
 
 | ID | Spec | Ruta | Commit |
@@ -68,9 +82,12 @@ un carácter y las evalúa en orden, en lugar de descartarlas.
 | T5 | S2,S5 | UI: pantalla de drill (objetivo por carácter, feedback, contador de pasadas) | `d78e748` |
 | T6 | S2,S6 | UI: inicio con drills y desbloqueo + estadísticas de teclas flojas | `d78e748` |
 | T7 | S1,S7 | Proyecto Xcode, firma, build e instalación en el iPhone | `3ec95f6` |
-| T8 | S1 | Icono, tema y pulido final; verificación funcional en dispositivo | `3ec95f6` || T9 | S10,S12,S13 | Core: motor de palabras que caen (sin reloj propio, con tests) | `db82716` |
+| T8 | S1 | Icono, tema y pulido final; verificación funcional en dispositivo | `3ec95f6` |
+| T9 | S10,S12,S13 | Core: motor de palabras que caen (sin reloj propio, con tests) | `db82716` |
 | T10 | S9,S11 | UI: capa de entrada con teclado nativo + ajuste (nativo por defecto) + drills | `8dbbed9` |
 | T11 | S10,S12 | UI: pantalla Cascada, entrada desde el inicio y fin de partida | `bf9f976` |
+| T12 | S14,S15,S16 | Core: motor de test cronometrado + mejores marcas + tests | `d81719b` |
+| T13 | S14,S15 | UI: pantalla de test estilo monkeytype (elegir tiempo, PPM, precisión) | `34e343d` |
 
 ## Log
 
@@ -159,3 +176,30 @@ error por cada tecla: una línea de 30 caracteres era imposible de escribir. Cor
 `TypingDelta.appended(accepted:incoming:)` en el core, con tests propios (acentos, inserciones
 de varios caracteres, borrado, texto divergente) y el drill alimentando solo la cola nueva.
 82 tests verdes.
+
+L15 — "Muy bien vamos a gregar ahora un tipo monkeytype también, para completar palabras con tiempo si sabes que es monkey type te paso el link https://monkeytype.com/ para que lol rebices solo agrega el de elegir tiempo para completar palabras y revisar la precion y palabras por minuto"
+
+Referencia revisada: el frontend de monkeytype (frontend/src/ts/test/test-stats.ts) calcula
+wpm y raw desde caracteres correctos sobre 5 por minuto, y la precisión como
+correctos/(correctos+incorrectos). Decisiones: duraciones 15/30/60 s; tipado permisivo; el
+espacio final de una palabra completada sin errores cuenta como carácter correcto; el pool de
+palabras es el mismo del arcade (sin acentos) para que el PPM sea comparable.
+
+L15 — "Muy bien vamos a gregar ahora un tipo monkeytype también, para completar palabras con
+tiempo si sabes que es monkey type te paso el link https://monkeytype.com/ para que lol rebices
+solo agrega el de elegir tiempo para completar palabras y revisar la precion y palabras por
+minuto"
+
+Referencia revisada: el frontend de monkeytype (frontend/src/ts/test/test-stats.ts) calcula wpm y
+raw desde caracteres correctos sobre 5 por minuto, y la precisión como
+correctos/(correctos+incorrectos). Decisiones: duraciones 15/30/60 s; tipado permisivo; el
+espacio final de una palabra completada sin errores cuenta como carácter correcto; el pool es el
+mismo del arcade (sin acentos) para que el PPM sea comparable.
+
+L16 — T12/T13 entregados: motor de test cronometrado con 20 tests nuevos (102 en total, verdes),
+pantalla estilo monkeytype con selector 15/30/60 s, PPM, precisión, PPM bruto y mejor marca por
+duración. Decisiones: el reloj arranca con la primera tecla (como monkeytype), el campo de texto
+es permisivo —un error queda visible y se contabiliza en lugar de rebotar—, y al completar una
+palabra solo queda en el campo la cola posterior al último espacio, para no desincronizar el
+buffer del motor. El progreso guardado antes de esta función se sigue leyendo: `testBests` se
+decodifica con `decodeIfPresent` y hay un test de migración con un JSON viejo.
