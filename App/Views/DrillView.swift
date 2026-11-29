@@ -38,13 +38,18 @@ struct DrillView: View {
             }
         }
         .overlay(alignment: .top) { bannerView }
+        .onDisappear { recordIfNeeded() }
         .sheet(isPresented: $isShowingSummary) {
             DrillSummaryView(
                 drill: drill,
                 session: session,
                 onContinue: restart,
-                onFinish: { dismiss() }
+                onFinish: {
+                    isShowingSummary = false
+                    dismiss()
+                }
             )
+            .interactiveDismissDisabled()
         }
     }
 
@@ -226,13 +231,20 @@ struct DrillView: View {
     }
 
     private func finish() {
-        guard !didRecord else { return }
-        didRecord = true
-        model.record(session)
+        recordIfNeeded()
         isShowingSummary = true
     }
 
+    /// Records the sitting exactly once, however it ends: mastery, "Reiniciar", or
+    /// leaving the screen mid-sitting. `Progress.sessions` counts sittings, not passes.
+    private func recordIfNeeded() {
+        guard !didRecord, session.totalKeystrokes > 0 else { return }
+        didRecord = true
+        model.record(session)
+    }
+
     private func restart() {
+        recordIfNeeded()
         session = DrillSession(drill: drill)
         banner = nil
         didRecord = false

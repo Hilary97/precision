@@ -70,9 +70,9 @@ struct StatsView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
             } else {
-                ForEach(model.weakKeys, id: \.character) { stat in
+                ForEach(Array(model.weakKeys.enumerated()), id: \.offset) { _, stat in
                     HStack(spacing: 12) {
-                        Text(KeyStats.label(for: Character(stat.character)))
+                        Text(stat.label)
                             .font(.system(size: 15, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.primaryText)
                             .frame(width: 62, alignment: .leading)

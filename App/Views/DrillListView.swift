@@ -62,6 +62,12 @@ struct DrillListView: View {
                 stat(label: "Teclas", value: "\(model.totalKeystrokes)")
                 stat(label: "Sesiones", value: "\(model.progress.sessions)")
             }
+
+            if let storageError = model.storageError {
+                Text(storageError)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.error)
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -6,8 +6,6 @@ struct DrillSummaryView: View {
     let onContinue: () -> Void
     let onFinish: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
-
     private var isMastered: Bool {
         session.perfectPasses >= drill.requiredPerfectPasses
     }
@@ -53,8 +51,8 @@ struct DrillSummaryView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                     HStack(spacing: 8) {
-                        ForEach(session.keyStats.weakestKeys(limit: 3), id: \.character) { stat in
-                            Text(KeyStats.label(for: Character(stat.character)))
+                        ForEach(Array(session.keyStats.weakestKeys(limit: 3).enumerated()), id: \.offset) { _, stat in
+                            Text(stat.label)
                                 .font(.system(size: 15, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(Theme.primaryText)
                                 .padding(.horizontal, 10)
@@ -71,7 +69,6 @@ struct DrillSummaryView: View {
             VStack(spacing: 10) {
                 Button {
                     onContinue()
-                    dismiss()
                 } label: {
                     Text("Otra vez")
                         .font(.headline)
@@ -83,7 +80,6 @@ struct DrillSummaryView: View {
 
                 Button {
                     onFinish()
-                    dismiss()
                 } label: {
                     Text("Volver a los drills")
                         .font(.subheadline.weight(.medium))

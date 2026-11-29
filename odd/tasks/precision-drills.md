@@ -81,3 +81,15 @@ desbloquee y abra el icono. No es un defecto de la app.
 L7 — Correcciones de UI detectadas en revisión antes del deploy: el teclado pasa a ser un
 `safeAreaInset` inferior para no dejar una franja muerta sobre el indicador de inicio, y un
 error ahora también pinta el borde de la tarjeta de objetivo, no sólo el caret.
+
+L8 — Una revisión independiente read-only de la capa SwiftUI (riesgo item 6: la UI no tiene
+tests ejecutables y el dispositivo estaba bloqueado) encontró 10 defectos, 2 de ellos
+verificados con ejecución. Corregidos: el hint de `ñ` apuntaba a la tecla `n` (el plegado de
+diacríticos se comió la ñ, que en el layout español tiene tecla propia); deslizar el dedo
+fuera de una tecla igual la insertaba y podía rearmar la pulsación larga; las pasadas
+perfectas se perdían al salir del drill; `Character("")` en una estadística provocaba un
+`Fatal error` con un progress.json malformado; el popup de variantes se salía del borde
+derecho en la fila superior; deslizar para cerrar el resumen dejaba la sesión terminada e
+inerte; la tecla ⌫ era decorativa y muerta; ⇧ sobrevivía a la barra espaciadora;
+`storageError` nunca se mostraba. La tecla ⌫ se eliminó del layout porque con S5 no hay nada
+que borrar. Suite en 40 tests verdes y build de dispositivo verde.

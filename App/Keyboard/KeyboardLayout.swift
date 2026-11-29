@@ -13,7 +13,6 @@ struct KeySpec: Identifiable, Sendable, Hashable {
         /// A key that produces text. The associated value is the base character.
         case character(String)
         case shift
-        case delete
         case page(KeyboardPage)
         case space
     }
@@ -29,7 +28,6 @@ struct KeySpec: Identifiable, Sendable, Hashable {
         switch kind {
         case let .character(value): self.id = id ?? "key-\(value)"
         case .shift: self.id = "key-shift"
-        case .delete: self.id = "key-delete"
         case let .page(page): self.id = "key-page-\(page.rawValue)"
         case .space: self.id = "key-space"
         }
@@ -85,12 +83,13 @@ enum KeyboardLayout {
         KeySpec(kind: .character(character), width: width, variants: variants[character] ?? [])
     }
 
+    /// There is no delete key: a wrong press never advances the cursor, so there is
+    /// nothing to delete. Rows still fill the width because key widths are proportional.
     private static let letterRows: [[KeySpec]] = [
         ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"].map { letter($0) },
         ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"].map { letter($0) },
-        [KeySpec(kind: .shift, width: 1.4)]
-            + ["z", "x", "c", "v", "b", "n", "m"].map { letter($0) }
-            + [KeySpec(kind: .delete, width: 1.4)],
+        [KeySpec(kind: .shift, width: 1.6)]
+            + ["z", "x", "c", "v", "b", "n", "m"].map { letter($0) },
         [
             KeySpec(kind: .page(.numbers), width: 1.6),
             KeySpec(kind: .space, width: 5),
@@ -105,7 +104,6 @@ enum KeyboardLayout {
             KeySpec(kind: .page(.symbols), width: 1.4),
             letter("."), letter(","), letter("?"), letter("!"),
             letter("¿"), letter("¡"),
-            KeySpec(kind: .delete, width: 1.4),
         ],
         [
             KeySpec(kind: .page(.letters), width: 1.6),
@@ -121,7 +119,6 @@ enum KeyboardLayout {
             KeySpec(kind: .page(.numbers), width: 1.4),
             letter("."), letter(","), letter("?"), letter("!"),
             letter("¿"), letter("¡"),
-            KeySpec(kind: .delete, width: 1.4),
         ],
         [
             KeySpec(kind: .page(.letters), width: 1.6),
@@ -130,13 +127,13 @@ enum KeyboardLayout {
         ],
     ]
 
-    /// The base key a hint should light up for an expected character.
+    /// The key a hint should light up for an expected character.
     ///
-    /// Accented vowels and `¿`/`¡` live behind press-and-hold, so the hint points at the key
-    /// the player has to hold, which is exactly the gesture being trained.
-    static func hintKey(for character: Character) -> String? {
-        let lowered = String(character).lowercased()
-        let folded = lowered.folding(options: [.diacriticInsensitive], locale: Locale(identifier: "es"))
-        return folded
+    /// Deliberately an identity function on the lowercased character: folding diacritics here
+    /// would send `ñ` to the `n` key even though the Spanish layout has its own `ñ` key, giving
+    /// the player wrong guidance. Accented vowels and `¿`/`¡` have no key of their own, so the
+    /// caller falls back to the key that hides them behind press-and-hold.
+    static func hintKey(for character: Character) -> String {
+        String(character).lowercased()
     }
 }

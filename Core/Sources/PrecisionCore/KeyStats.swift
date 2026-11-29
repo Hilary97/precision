@@ -15,6 +15,12 @@ public struct KeyStat: Codable, Sendable, Equatable, Hashable {
         guard attempts > 0 else { return 1 }
         return Double(attempts - errors) / Double(attempts)
     }
+
+    /// Display label that never traps: a `character` decoded from disk may hold more
+    /// than one grapheme cluster or be empty, so take only its first character.
+    public var label: String {
+        character.first.map(KeyStats.label(for:)) ?? "?"
+    }
 }
 
 /// Per-key accuracy, keyed by the character that was expected.

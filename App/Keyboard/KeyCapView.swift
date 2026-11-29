@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A key cap that inserts text, changes page, shifts or deletes.
+/// A key cap that inserts text, changes page or shifts.
 ///
 /// Pressing and holding a key with variants opens the accent popup; dragging while holding
 /// walks the popup and releasing inserts the highlighted variant. That is the same gesture
@@ -9,6 +9,9 @@ struct KeyCapView: View {
     let key: KeySpec
     let label: String
     let width: CGFloat
+    /// Centre of this key inside its row, used to keep the popup on screen.
+    let centerX: CGFloat
+    let rowWidth: CGFloat
     let isHinted: Bool
     let isActive: Bool
     let isSpecial: Bool
@@ -18,11 +21,23 @@ struct KeyCapView: View {
     @State private var isPressed = false
     @State private var popupIndex: Int?
     @State private var holdTask: Task<Void, Never>?
+    /// A hold cancelled by sliding off must not insert anything when the finger lifts.
+    @State private var didCancelDrag = false
 
     private var cellWidth: CGFloat { max(width, 42) }
 
     private var popupWidth: CGFloat {
         cellWidth * CGFloat(key.variants.count)
+    }
+
+    /// Keeps the popup inside the row: the first cell starts centred on the key and the
+    /// whole strip is shifted left when it would otherwise run off the screen edge.
+    private var popupOffsetX: CGFloat {
+        let desired = (popupWidth - cellWidth) / 2
+        let maxAllowed = rowWidth - centerX - cellWidth / 2 - 2
+        let minAllowed = -(centerX - cellWidth / 2 - 2)
+        guard maxAllowed >= minAllowed else { return 0 }
+        return min(max(desired, minAllowed), maxAllowed)
     }
 
     var body: some View {
@@ -34,7 +49,7 @@ struct KeyCapView: View {
             }
             .overlay {
                 Text(label)
-                    .font(.system(size: fontSize, weight: isSpecial ? .regular : .regular, design: .default))
+                    .font(.system(size: fontSize, weight: .regular))
                     .foregroundStyle(isHinted ? Theme.hint : Theme.keyLabel(isSpecial: isSpecial))
             }
             .frame(width: width, height: KeyboardLayout.keyHeight)
@@ -79,8 +94,7 @@ struct KeyCapView: View {
                     .fill(Theme.popupBackground)
                     .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
             }
-            // Keep the first variant centred on the key so a rightward drag walks the list.
-            .offset(x: (popupWidth - cellWidth) / 2, y: -(KeyboardLayout.keyHeight + 10))
+            .offset(x: popupOffsetX, y: -(KeyboardLayout.keyHeight + 10))
         }
     }
 
@@ -89,16 +103,18 @@ struct KeyCapView: View {
     private var pressGesture: some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
-                if !isPressed {
+                if !isPressed && !didCancelDrag {
                     isPressed = true
                     scheduleHold()
                 }
                 if popupIndex != nil {
                     updateSelection(translation: value.translation.width)
                 } else if abs(value.translation.width) > 18 || abs(value.translation.height) > 18 {
+                    // Sliding off the key abandons the press, as on the system keyboard.
+                    didCancelDrag = true
+                    isPressed = false
                     holdTask?.cancel()
                     holdTask = nil
-                    isPressed = false
                 }
             }
             .onEnded { _ in
@@ -107,12 +123,13 @@ struct KeyCapView: View {
 
                 if let index = popupIndex, key.variants.indices.contains(index) {
                     insert(key.variants[index])
-                } else {
+                } else if !didCancelDrag {
                     perform()
                 }
 
                 popupIndex = nil
                 isPressed = false
+                didCancelDrag = false
             }
     }
 
