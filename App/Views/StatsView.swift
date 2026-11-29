@@ -11,6 +11,7 @@ struct StatsView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     accuracyCard
                     weakKeysCard
+                    keyboardCard
                     resetCard
                 }
                 .padding(18)
@@ -96,6 +97,37 @@ struct StatsView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// The keyboard choice (S9/S11): reachable without relaunching the app.
+    private var keyboardCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Teclado")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.secondaryText)
+
+            Picker("Teclado", selection: inputModeBinding) {
+                ForEach(InputMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Text(model.inputMode.explanation)
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var inputModeBinding: Binding<InputMode> {
+        Binding(
+            get: { model.inputMode },
+            set: { model.inputMode = $0 }
+        )
     }
 
     private var resetCard: some View {

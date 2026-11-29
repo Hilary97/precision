@@ -11,7 +11,18 @@ final class AppModel {
     private(set) var progress: Progress
     private(set) var storageError: String?
 
+    /// Whether the drills run on the system keyboard (S9, the default) or the drawn one.
+    /// Assigning a different value persists it, so the choice survives relaunches.
+    var inputMode: InputMode {
+        didSet {
+            guard oldValue != inputMode else { return }
+            UserDefaults.standard.set(inputMode.rawValue, forKey: Self.inputModeKey)
+        }
+    }
+
     private let store: ProgressStore
+
+    private static let inputModeKey = "inputMode"
 
     init(
         store: ProgressStore = JSONProgressStore.inApplicationSupport(),
@@ -20,6 +31,8 @@ final class AppModel {
         self.store = store
         self.curriculum = curriculum
         self.progress = (try? store.load()) ?? .empty
+        let saved = UserDefaults.standard.string(forKey: Self.inputModeKey)
+        self.inputMode = saved.flatMap(InputMode.init(rawValue:)) ?? .system
     }
 
     func record(_ session: DrillSession) {

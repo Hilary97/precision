@@ -11,6 +11,8 @@ struct DrillView: View {
     @State private var isErrorFlashing = false
     @State private var isShowingSummary = false
     @State private var didRecord = false
+    @State private var nativeRevision = 0
+    @State private var focusRequest = 0
 
     init(drill: Drill) {
         self.drill = drill
@@ -23,9 +25,16 @@ struct DrillView: View {
             target
             Spacer(minLength: 0)
         }
+        .contentShape(Rectangle())
+        .onTapGesture { focusRequest += 1 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            KeyboardView(hint: session.expectedCharacter) { text in
-                type(text)
+            switch model.inputMode {
+            case .system:
+                systemInputBar
+            case .game:
+                KeyboardView(hint: session.expectedCharacter) { text in
+                    type(text)
+                }
             }
         }
         .background(Theme.background.ignoresSafeArea())
@@ -186,11 +195,72 @@ struct DrillView: View {
         }
     }
 
+    // MARK: - System keyboard (S9, S11)
+
+    /// The characters the strict engine already accepted for the current line: what the player
+    /// sees landed, since the field itself only ever shows this prefix.
+    private var acceptedPrefix: String {
+        let line = session.currentLineCharacters
+        let count = min(session.characterIndex, line.count)
+        return String(line[..<count])
+    }
+
+    private var systemInputBar: some View {
+        VStack(spacing: 0) {
+            acceptedStrip
+            NativeTypingField(
+                text: acceptedPrefix,
+                revision: nativeRevision,
+                focusRequest: focusRequest
+            ) { raw in
+                handleSystemInput(raw)
+            }
+            .frame(height: 32)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 3)
+        }
+        .background(Theme.keyboardBackground.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var acceptedStrip: some View {
+        HStack(spacing: 0) {
+            if acceptedPrefix.isEmpty {
+                Text("Tecleá con el teclado del iPhone")
+                    .font(.system(size: 14, design: .monospaced))
+                    .foregroundStyle(Theme.secondaryText)
+            } else {
+                Text(acceptedPrefix)
+                    .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Theme.accent)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 7)
+        .padding(.bottom, 2)
+    }
+
+    /// Feeds the system keyboard's text into the engine one character at a time — a third-party
+    /// slide keyboard can insert several at once (S13), and each one is judged in order — then
+    /// bumps the revision so the field is forced back to the accepted prefix: on a wrong key
+    /// the extra character disappears and the cursor did not advance (S5).
+    private func handleSystemInput(_ raw: String) {
+        for character in raw where character != "\n" {
+            type(character)
+        }
+        nativeRevision += 1
+    }
+
     // MARK: - Input
 
     private func type(_ text: String) {
         guard let character = text.first else { return }
+        type(character)
+    }
 
+    private func type(_ character: Character) {
         let errorsBefore = session.passErrors
         let result = session.type(character)
 
