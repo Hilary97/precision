@@ -36,6 +36,27 @@ S8 — Derivada de S3: el teclado replica el layout español de iOS (ñ en su pr
 acentuadas por pulsación larga con arrastre), y el currículum cubre ñ y acentos como drills
 propios.
 
+S9 — Teclado nativo (pedido explícito):
+> "Utiliza el teclado nativo del iphone"
+El juego se maneja con el teclado del sistema iOS, no con uno dibujado por la app.
+
+S10 — Nueva mecánica arcade (pedido explícito):
+> "vamos a agregar el juefo de completar letras antes de que toquen abajo para que me sirva de practica y entretenimiento"
+Palabras que caen: hay que completarlas antes de que toquen el fondo. Sirve como práctica y
+como entretenimiento.
+
+S11 — Derivada de S9: el teclado del sistema se configura sin corrección automática,
+sin diccionario, sin comillas ni guiones inteligentes y sin predicción en línea, para que
+cada pulsación registrada sea del jugador. No se fuerza un teclado ASCII: ñ y acentos tienen
+que seguir siendo alcanzables en el layout español real (S3, S8).
+
+S12 — Derivada de S10: una palabra que llega al fondo cuesta una vida y la partida termina
+al quedarse sin vidas; el puntaje premia palabras completadas y combos seguidos.
+
+S13 — Derivada de S9: si el jugador tiene un teclado de terceros con escritura por deslizado,
+el teclado puede insertar varios caracteres a la vez; el motor acepta inserciones de más de
+un carácter y las evalúa en orden, en lugar de descartarlas.
+
 ## Tasks
 
 | ID | Spec | Ruta | Commit |
@@ -47,7 +68,9 @@ propios.
 | T5 | S2,S5 | UI: pantalla de drill (objetivo por carácter, feedback, contador de pasadas) | `d78e748` |
 | T6 | S2,S6 | UI: inicio con drills y desbloqueo + estadísticas de teclas flojas | `d78e748` |
 | T7 | S1,S7 | Proyecto Xcode, firma, build e instalación en el iPhone | `3ec95f6` |
-| T8 | S1 | Icono, tema y pulido final; verificación funcional en dispositivo | `3ec95f6` |
+| T8 | S1 | Icono, tema y pulido final; verificación funcional en dispositivo | `3ec95f6` || T9 | S10,S12,S13 | Core: motor de palabras que caen (sin reloj propio, con tests) | `db82716` |
+| T10 | S9,S11 | UI: capa de entrada con teclado nativo + ajuste (nativo por defecto) + drills | `8dbbed9` |
+| T11 | S10,S12 | UI: pantalla Cascada, entrada desde el inicio y fin de partida | `bf9f976` |
 
 ## Log
 
@@ -93,3 +116,23 @@ derecho en la fila superior; deslizar para cerrar el resumen dejaba la sesión t
 inerte; la tecla ⌫ era decorativa y muerta; ⇧ sobrevivía a la barra espaciadora;
 `storageError` nunca se mostraba. La tecla ⌫ se eliminó del layout porque con S5 no hay nada
 que borrar. Suite en 40 tests verdes y build de dispositivo verde.
+
+L9 — "Utiliza el teclado nativo del iphone y vamos a agregar el juefo de completar letras antes de que toquen abajo para que me sirva de practica y entretenimiento."
+
+L10 — Consecuencias del teclado nativo, dichas al usuario antes de implementar: la app no
+puede iluminar la tecla siguiente ni manejar la háptica del teclado del sistema, y con un
+teclado de terceros en modo deslizado las palabras entran de golpe (el motor las acepta, la
+medición por tecla se vuelve aproximada). Decisión: el teclado nativo es el modo por defecto
+y el teclado dibujado queda como opción en ajustes. Los drills conservan la regla dura: en
+error, el campo de texto se corrige y el cursor no avanza (S5).
+
+L11 — T9-T11 entregados: motor de palabras que caen con 22 tests nuevos (62 en total, verdes),
+teclado del sistema como entrada por defecto de los drills y pantalla Cascada con entrada
+desde el inicio. Decisiones tomadas acá: el primer spawn ocurre en el primer `advance` (si no
+la pantalla queda vacía un intervalo); pausa y fin de partida congelan el motor y sueltan el
+primer responder para que el teclado no pelee con el overlay; la Cascada no escribe en
+`Progress` ni afecta el dominio de drills, es práctica y entretenimiento (S10). En el teclado
+del sistema se bloquean copiar/pegar/seleccionar y la barra de predicción, y se mantiene
+`keyboardType` en el layout real para no perder ñ ni acentos (S11). El texto del campo se
+sincroniza por `.editingChanged`, que no dispara cuando la app escribe el texto: esa es la
+guarda contra reentrada.
