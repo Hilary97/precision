@@ -149,3 +149,13 @@ letras sin acento, ñ y espacios, porque un acento exige mantener apretada la te
 juego en tiempo real eso es injugable; la ñ se conserva porque en el layout español tiene tecla
 propia y el guard anti-agrupación ya evita que domine. Los drills de ñ y de acentos no se
 tocan: ahí el acento es el objetivo, no un obstáculo. 73 tests verdes.
+
+L14 — "ahora en ñrecision hay micho error al escribir con el teclado nativo corrige eso".
+
+Causa: el teclado del sistema entrega el texto completo del campo, no la pulsación, y
+`handleSystemInput` alimentaba el motor con ese texto entero. Cada pulsación después de la
+primera volvía a juzgar el prefijo ya aceptado contra el carácter siguiente, así que contaba un
+error por cada tecla: una línea de 30 caracteres era imposible de escribir. Corregido con
+`TypingDelta.appended(accepted:incoming:)` en el core, con tests propios (acentos, inserciones
+de varios caracteres, borrado, texto divergente) y el drill alimentando solo la cola nueva.
+82 tests verdes.
