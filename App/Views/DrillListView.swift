@@ -8,6 +8,7 @@ struct DrillListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 summaryCard
+                cascadaCard
                 if let remedial = model.remedialDrill {
                     remedialCard(remedial)
                 }
@@ -72,6 +73,34 @@ struct DrillListView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Cascada (S10, S12): the arcade practice game. Pure practice and entertainment —
+    /// it never writes to `Progress`.
+    private var cascadaCard: some View {
+        NavigationLink(value: CascadeRoute()) {
+            HStack(spacing: 14) {
+                Image(systemName: "drop.fill")
+                    .font(.title2)
+                    .foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Cascada")
+                        .font(.headline)
+                        .foregroundStyle(Theme.primaryText)
+                    Text("Completá las palabras antes de que toquen el fondo")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .padding(16)
+            .background(Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Juego de práctica")
     }
 
     private func remedialCard(_ drill: Drill) -> some View {
