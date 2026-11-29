@@ -246,8 +246,15 @@ struct DrillView: View {
     /// slide keyboard can insert several at once (S13), and each one is judged in order — then
     /// bumps the revision so the field is forced back to the accepted prefix: on a wrong key
     /// the extra character disappears and the cursor did not advance (S5).
+    /// Feeds only the characters the field gained since the last sync.
+    ///
+    /// The field holds `acceptedPrefix + what was just typed`, so its whole text must never be
+    /// replayed into the engine: that re-types the accepted prefix and scores an error on every
+    /// keystroke. After feeding, the revision bump re-syncs the field, which is what removes a
+    /// rejected character (S5: the cursor did not advance).
     private func handleSystemInput(_ raw: String) {
-        for character in raw where character != "\n" {
+        let delta = TypingDelta.appended(accepted: acceptedPrefix, incoming: raw)
+        for character in delta where character != "\n" {
             type(character)
         }
         nativeRevision += 1
