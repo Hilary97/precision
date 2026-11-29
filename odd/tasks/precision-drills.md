@@ -136,3 +136,16 @@ del sistema se bloquean copiar/pegar/seleccionar y la barra de predicción, y se
 `keyboardType` en el layout real para no perder ñ ni acentos (S11). El texto del campo se
 sincroniza por `.editingChanged`, que no dispara cuando la app escribe el texto: esa es la
 guarda contra reentrada.
+
+L12 — "Colaca palabras que al azar no puras con n".
+
+L13 — "y quta con acentos".
+
+Causa del primer reporte: `standard()` ciclaba `WordBank.spanish` por índice desde 0 y el banco
+arranca con ocho palabras con ñ, así que cada partida abría con el mismo bloque de ñ. Corregido
+con reparto barajado por ciclo, sin repetir palabra seguida y salteando una segunda ñ
+consecutiva, más 55 palabras nuevas. Segundo reporte: el pool de Cascada ahora admite solo
+letras sin acento, ñ y espacios, porque un acento exige mantener apretada la tecla y en un
+juego en tiempo real eso es injugable; la ñ se conserva porque en el layout español tiene tecla
+propia y el guard anti-agrupación ya evita que domine. Los drills de ñ y de acentos no se
+tocan: ahí el acento es el objetivo, no un obstáculo. 73 tests verdes.
