@@ -203,3 +203,14 @@ es permisivo —un error queda visible y se contabiliza en lugar de rebotar—, 
 palabra solo queda en el campo la cola posterior al último espacio, para no desincronizar el
 buffer del motor. El progreso guardado antes de esta función se sigue leyendo: `testBests` se
 decodifica con `decodeIfPresent` y hay un test de migración con un JSON viejo.
+
+L17 — "Si como un hueco que no se un caracter y que en cada cambio de progresion y palabra no tenga que colocar dos espacios para quitar las """ (reporte previo: "o que significan los dos .. despues de cada palabra?").
+
+Causa: las líneas de lista del curriculum separaban las palabras con dos espacios
+(`asdf  jklñ`), y el drill estricto pide una pulsación por carácter, así que cambiar de palabra
+costaba dos espacios; el separador de los drills remediales (`joined(separator: "  ")`) hacía lo
+mismo. Encima `CharacterStrip.display(_:)` dibujaba cada espacio como `·`, que se lee como un
+carácter a teclear. Corregido: un solo espacio en todo el texto de los drills y en el separador
+remedial, y el espacio ahora se dibuja como celda vacía (hueco) que conserva ancho y alto, así
+el subrayado sigue marcando la próxima tecla sin mostrar un glifo. Test nuevo: ninguna línea de
+drill pide dos espacios (103 verdes).
