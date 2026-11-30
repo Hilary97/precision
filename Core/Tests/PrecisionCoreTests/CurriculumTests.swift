@@ -45,6 +45,20 @@ struct CurriculumTests {
         }
     }
 
+    /// Un solo espacio entre palabras: el drill estricto pide una pulsación por carácter, así
+    /// que dos espacios obligaban a apretar la barra dos veces para cambiar de palabra.
+    @Test("No drill line asks for two spaces between words")
+    func singleSpaceBetweenWords() {
+        var drills = curriculum.drills
+        if let remedial = Curriculum.remedial(for: ["a", "e"]) { drills.append(remedial) }
+
+        for drill in drills {
+            for line in drill.lines {
+                #expect(!line.contains("  "), "\(drill.id) asks for two spaces in '\(line)'")
+            }
+        }
+    }
+
     @Test("Each declared focus key appears in the drill it describes")
     func focusKeysAreExercised() {
         for id in isolatedDrillIDs {

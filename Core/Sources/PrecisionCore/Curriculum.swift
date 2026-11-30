@@ -24,9 +24,9 @@ public struct Curriculum: Sendable {
             title: "Fila media",
             subtitle: "asdf · jklñ",
             text: """
-            asdf  jklñ  asdf  jklñ
-            ala  sal  las  sala  salga  halla
-            falla  falsa  daga  hada  gala  jala
+            asdf jklñ asdf jklñ
+            ala sal las sala salga halla
+            falla falsa daga hada gala jala
             """,
             focusKeys: "asdfghjklñ"
         ),
@@ -35,9 +35,9 @@ public struct Curriculum: Sendable {
             title: "Fila superior",
             subtitle: "qwertyuiop",
             text: """
-            qwertyuiop  qwertyuiop  qpwoeiruty
-            que  por  tu  tipo  tuyo  yuyo  pero
-            quiero  porque  puerto  trote  repito
+            qwertyuiop qwertyuiop qpwoeiruty
+            que por tu tipo tuyo yuyo pero
+            quiero porque puerto trote repito
             """,
             focusKeys: "qwertyuiop"
         ),
@@ -46,9 +46,9 @@ public struct Curriculum: Sendable {
             title: "Fila inferior",
             subtitle: "zxcvbnm",
             text: """
-            zxcvbnm  zxcvbnm  zxmcnvb
-            vez  come  nunca  banco  combo
-            vencen  mezcla  bizcocho  cambia
+            zxcvbnm zxcvbnm zxmcnvb
+            vez come nunca banco combo
+            vencen mezcla bizcocho cambia
             """,
             focusKeys: "zxcvbnm"
         ),
@@ -57,8 +57,8 @@ public struct Curriculum: Sendable {
             title: "La Ñ",
             subtitle: "la tecla más olvidada",
             text: """
-            ñ  ñ  ñ  ñññ
-            año  niño  mañana  señal  muñeca
+            ñ ñ ñ ñññ
+            año niño mañana señal muñeca
             mañana la niña le enseña la mano al niño
             """,
             focusKeys: "ñ"
@@ -68,8 +68,8 @@ public struct Curriculum: Sendable {
             title: "Acentos",
             subtitle: "mantené la vocal",
             text: """
-            á  é  í  ó  ú  ü
-            más  está  también  aquí  después
+            á é í ó ú ü
+            más está también aquí después
             el pingüino comió maíz en el jardín
             """,
             focusKeys: "áéíóúü"
@@ -79,7 +79,7 @@ public struct Curriculum: Sendable {
             title: "Mayúsculas",
             subtitle: "⇧ a tiempo",
             text: """
-            Hola  Chau  Buenos  Aires
+            Hola Chau Buenos Aires
             Hilario Nava vive en Buenos Aires
             El Río de la Plata es ancho
             """,
@@ -90,8 +90,8 @@ public struct Curriculum: Sendable {
             title: "Números",
             subtitle: "123",
             text: """
-            123  456  789  0
-            2026  1927  3050  4112
+            123 456 789 0
+            2026 1927 3050 4112
             Compré 2 kilos y pagué 3500 pesos
             """,
             focusKeys: "0123456789"
@@ -101,8 +101,8 @@ public struct Curriculum: Sendable {
             title: "Signos",
             subtitle: "¿ ¡ ? ! , .",
             text: """
-            ,  .  ?  !  ¿  ¡
-            ¿Cómo estás?  ¡Buenísimo!
+            , . ? ! ¿ ¡
+            ¿Cómo estás? ¡Buenísimo!
             Che, ¿vamos a tomar unos mates?
             """,
             focusKeys: ",.?!¿¡"
@@ -149,7 +149,7 @@ extension Curriculum {
         guard !chosen.isEmpty else { return nil }
 
         let rows = stride(from: 0, to: chosen.count, by: 4).map { start in
-            chosen[start..<min(start + 4, chosen.count)].joined(separator: "  ")
+            chosen[start..<min(start + 4, chosen.count)].joined(separator: " ")
         }
 
         return Drill(

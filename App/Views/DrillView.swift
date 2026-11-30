@@ -383,7 +383,10 @@ private struct CharacterStrip: View {
         return isTyped ? Theme.accent : Theme.pendingText
     }
 
+    /// A space is drawn as a gap, not as a glyph: the cell stays empty so the player sees
+    /// where the word ends without mistaking the space for a character to type. The cell
+    /// keeps its width and height, so the underline still marks it when it is the next key.
     private func display(_ character: Character) -> String {
-        character == " " ? "·" : String(character)
+        character == " " ? " " : String(character)
     }
 }
